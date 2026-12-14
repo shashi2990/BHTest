@@ -15,9 +15,11 @@ base_url = BASE_URL
 def setup():
     """Fixture to set up WebDriver before each test and close it after execution."""
     driver = DriverFactory.get_driver()
-    driver.get(base_url)
-    yield driver
-    driver.quit()
+    try:
+        driver.get(base_url)
+        yield driver
+    finally:
+        driver.quit()
 
 def test_search_functionality(setup):
     driver = setup
@@ -47,10 +49,7 @@ def test_find_center_functionality(setup):
 
     web_url = driver.current_url
     param_url = "child-care-locator"
-    if param_url in web_url:
-        print("Parameter is correctly applied in the URL")
-    else:
-        print("Parameter is missing or incorrect")
+    assert param_url in web_url, "Expected child-care-locator URL"
     log.logger.info("URL parameter is correctly applied.")
 
     # Search for centers
@@ -59,9 +58,7 @@ def test_find_center_functionality(setup):
     find_center_page.enter_key_on_searchBar()
 
     # Validate search results count
-    find_center_page.final_count()
     total_count = find_center_page.final_count()
-    find_center_page.get_all_counts()
     listed_count = find_center_page.get_all_counts()
     log.logger.info(f" Debug: total_count = '{total_count}', listed_count = '{listed_count}'")
 
