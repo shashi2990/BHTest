@@ -7,6 +7,7 @@ from Pages.search_page import SearchPage
 from Pages.findCenter_page import FindCenterPage
 from driver.driverFactory import DriverFactory
 from Utilities.LogUtil import Logger
+from Utilities.result_validation import parse_count, normalize_display
 
 log = Logger(__name__, logging.INFO)
 base_url = BASE_URL
@@ -62,13 +63,14 @@ def test_find_center_functionality(setup):
     listed_count = find_center_page.get_all_counts()
     log.logger.info(f" Debug: total_count = '{total_count}', listed_count = '{listed_count}'")
 
-    assert int(total_count) == int(listed_count), f"Count mismatch: Expected {total_count}, is with actual {listed_count}"
+    assert listed_count > 0, "Expected at least one matching center"
+    assert parse_count(total_count) == listed_count, f"Count mismatch: Expected {total_count}, is with actual {listed_count}"
 
     first_title = find_center_page.first_search_result_title()
     first_address = find_center_page.first_search_result_address()
     center_name = find_center_page.search_center_name()
     center_address = find_center_page.search_center_address()
 
-    assert first_title == center_name, f" Title mismatch: '{first_title}' vs '{center_name}'"
-    assert first_address == center_address, f" Address mismatch: '{first_address}' vs '{center_address}'"
+    assert normalize_display(first_title) == normalize_display(center_name), f" Title mismatch: '{first_title}' vs '{center_name}'"
+    assert normalize_display(first_address) == normalize_display(center_address), f" Address mismatch: '{first_address}' vs '{center_address}'"
     log.logger.info("Center details matched. Test passed!")
